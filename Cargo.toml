@@ -1,0 +1,9 @@
+[package]
+name = "embedded-protocols"
+version = "0.1.0"
+edition = "2021"
+description = "Hands-on exploration of UART, I2C, SPI, and CAN — four ways chips talk"
+license = "MIT OR Apache-2.0"
+readme = "README.md"
+
+[dependencies]
