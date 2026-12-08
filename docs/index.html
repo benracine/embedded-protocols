@@ -3,414 +3,361 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>embedded-protocols — UART · I2C · SPI · CAN</title>
-  <meta name="description" content="Interactive teaching viewer for UART, I2C, SPI, and CAN — four ways chips talk." />
+  <title>UART · I2C · SPI · CAN — four ways chips talk</title>
+  <meta name="description" content="Plain-English guide to UART, I2C, SPI, and CAN with tiny interactive demos." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Newsreader:opsz,wght@6..72,500;6..72,650&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,450;9..40,650&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet" />
   <style>
-    /* Palette sampled from assets/firmware-101-serial-protocols.jpg */
     :root {
       --bg: #080c18;
-      --ink: #e4e8ec;
-      --muted: #8b95a8;
+      --ink: #e8ecf2;
+      --muted: #9aa3b5;
       --line: #1c2840;
-      --panel: #101828;
-      --panel-2: #141c2c;
+      --card: #101828;
       --uart: #d8a848;
       --i2c: #38b068;
       --spi: #4890e0;
       --can: #d05880;
-      --hi: #e4e8ec;
     }
 
     * { box-sizing: border-box; }
     body {
       margin: 0;
       color: var(--ink);
-      background:
-        radial-gradient(ellipse 70% 45% at 15% -5%, rgba(216, 168, 72, 0.08) 0%, transparent 55%),
-        radial-gradient(ellipse 55% 40% at 95% 10%, rgba(72, 144, 224, 0.08) 0%, transparent 50%),
-        var(--bg);
-      font-family: "IBM Plex Mono", ui-monospace, monospace;
-      font-size: 15px;
-      line-height: 1.5;
+      background: var(--bg);
+      font-family: "DM Sans", system-ui, sans-serif;
+      font-size: 16px;
+      line-height: 1.45;
     }
 
     .wrap {
-      max-width: 920px;
+      max-width: 980px;
       margin: 0 auto;
-      padding: 2.5rem 1.25rem 4rem;
+      padding: 2rem 1.15rem 3.5rem;
     }
 
-    h1, h2, .display {
-      font-family: Newsreader, Georgia, serif;
+    h1 {
+      margin: 0 0 0.35rem;
+      font-size: clamp(1.75rem, 4vw, 2.35rem);
       font-weight: 650;
       letter-spacing: -0.02em;
-      line-height: 1.15;
-      color: var(--ink);
     }
-
-    h1 { font-size: clamp(2rem, 5vw, 2.75rem); margin: 0 0 0.4rem; }
-    .tag {
+    .lede {
+      margin: 0 0 1.25rem;
       color: var(--muted);
-      margin: 0 0 1.5rem;
-      max-width: 40rem;
+      max-width: 36rem;
     }
 
-    .hero-img {
+    .hero {
       display: block;
       width: 100%;
       height: auto;
-      margin: 0 0 2rem;
+      margin: 0 0 0.5rem;
       border: 1px solid var(--line);
       border-radius: 12px;
     }
-
-    .tabs {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.4rem;
-      margin: 0 0 1rem;
-    }
-
-    .tabs button {
-      appearance: none;
-      border: 1px solid var(--line);
-      background: var(--panel);
-      color: var(--ink);
-      font: inherit;
-      padding: 0.45rem 0.85rem;
-      border-radius: 8px;
-      cursor: pointer;
-    }
-    .tabs button[aria-selected="true"] {
-      color: #080c18;
-      border-color: transparent;
-      font-weight: 600;
-    }
-    .tabs button[data-proto="uart"][aria-selected="true"] { background: var(--uart); }
-    .tabs button[data-proto="i2c"][aria-selected="true"] { background: var(--i2c); }
-    .tabs button[data-proto="spi"][aria-selected="true"] { background: var(--spi); }
-    .tabs button[data-proto="can"][aria-selected="true"] { background: var(--can); color: #fff; }
-
-    .panel {
-      background: var(--panel);
-      border: 1px solid var(--line);
-      border-radius: 14px;
-      padding: 1.1rem 1.15rem 1.25rem;
-      min-height: 22rem;
-    }
-
-    .panel[hidden] { display: none; }
-
-    .analogy {
-      font-family: Newsreader, Georgia, serif;
-      font-size: 1.35rem;
-      font-weight: 500;
-      margin: 0 0 0.35rem;
-    }
-    .meta { color: var(--muted); margin: 0 0 1rem; font-size: 0.92rem; }
-
-    .scope-caption {
-      margin: 0 0 0.45rem;
+    .hero-note {
+      margin: 0 0 2rem;
       color: var(--muted);
-      font-size: 0.85rem;
+      font-size: 0.9rem;
     }
+
+    h2 {
+      margin: 0 0 0.75rem;
+      font-size: 1.15rem;
+      font-weight: 650;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.85rem;
+    }
+    @media (max-width: 720px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 1rem 1.05rem 1.1rem;
+      border-top: 3px solid var(--accent);
+    }
+    .card.uart { --accent: var(--uart); }
+    .card.i2c { --accent: var(--i2c); }
+    .card.spi { --accent: var(--spi); }
+    .card.can { --accent: var(--can); }
+
+    .name {
+      margin: 0;
+      font-size: 1.35rem;
+      font-weight: 650;
+      color: var(--accent);
+    }
+    .analogy {
+      margin: 0.15rem 0 0.85rem;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .facts {
+      display: grid;
+      gap: 0.35rem;
+      margin: 0 0 1rem;
+      padding: 0;
+      list-style: none;
+      font-size: 0.92rem;
+    }
+    .facts li {
+      display: grid;
+      grid-template-columns: 4.2rem 1fr;
+      gap: 0.5rem;
+    }
+    .facts strong {
+      color: var(--muted);
+      font-weight: 650;
+      font-size: 0.78rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      padding-top: 0.12rem;
+    }
+
+    .try {
+      border-top: 1px solid var(--line);
+      padding-top: 0.85rem;
+    }
+    .try-label {
+      margin: 0 0 0.5rem;
+      font-size: 0.8rem;
+      font-weight: 650;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .result {
+      margin: 0.65rem 0 0;
+      padding: 0.65rem 0.75rem;
+      background: #080c18;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      font-size: 0.92rem;
+      min-height: 2.6rem;
+    }
+    .result em {
+      font-style: normal;
+      color: var(--accent);
+      font-weight: 650;
+    }
+
+    .mono { font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 0.88em; }
 
     .scope {
       width: 100%;
-      height: 110px;
+      height: 72px;
       background: #080c18;
-      color: var(--muted);
       border: 1px solid var(--line);
-      border-radius: 10px;
-      overflow: hidden;
-      position: relative;
+      border-radius: 8px;
+      margin-bottom: 0.5rem;
     }
-
     .scope svg { width: 100%; height: 100%; display: block; }
-
-    .bit-labels,
-    .bit-row {
-      display: grid;
-      grid-auto-flow: column;
-      grid-auto-columns: 1fr;
-      gap: 2px;
-      margin-top: 0.45rem;
-    }
-    .bit-labels span {
-      text-align: center;
-      color: var(--muted);
-      font-size: 0.72rem;
-    }
-    .bit {
-      text-align: center;
-      padding: 0.35rem 0.1rem;
-      background: var(--panel-2);
-      border: 1px solid var(--line);
-      border-radius: 4px;
-      font-size: 0.72rem;
-      color: var(--muted);
-    }
-    .bit.on {
-      background: var(--uart);
-      color: #080c18;
-      border-color: var(--uart);
-      font-weight: 600;
-    }
-    .bit.label { background: transparent; border: none; color: var(--muted); padding-top: 0.15rem; }
 
     .row {
       display: flex;
       flex-wrap: wrap;
-      gap: 0.6rem;
+      gap: 0.45rem;
       align-items: center;
-      margin: 0.9rem 0 0.3rem;
     }
 
-    input[type="text"] {
-      background: #080c18;
-      color: var(--ink);
-      border: 1px solid var(--line);
-      border-radius: 8px;
-    }
-
-    button.action, select {
+    button, select, input[type="text"] {
       font: inherit;
-      border: 1px solid var(--line);
-      background: var(--ink);
-      color: #080c18;
-      padding: 0.45rem 0.8rem;
       border-radius: 8px;
-      cursor: pointer;
-      font-weight: 600;
-    }
-    select {
+      border: 1px solid var(--line);
       background: #080c18;
       color: var(--ink);
-      font-weight: 400;
+      padding: 0.4rem 0.7rem;
     }
-    button.action:hover { filter: brightness(1.05); }
-
-    .log {
-      margin: 0.75rem 0 0;
-      color: var(--muted);
-      min-height: 1.4em;
+    button {
+      background: var(--accent);
+      color: #080c18;
+      border-color: transparent;
+      font-weight: 650;
+      cursor: pointer;
     }
+    .card.can button { color: #fff; }
+    button:hover { filter: brightness(1.06); }
+    input[type="text"] { width: 2.6rem; text-align: center; }
 
-    .chips {
+    .choices {
       display: flex;
       flex-wrap: wrap;
-      gap: 0.5rem;
-      margin-top: 0.75rem;
+      gap: 0.4rem;
     }
-    .chip {
+    .choices button {
+      background: #080c18;
+      color: var(--ink);
       border: 1px solid var(--line);
-      padding: 0.45rem 0.65rem;
-      background: var(--panel-2);
-      border-radius: 10px;
-      transition: background 0.2s, border-color 0.2s, color 0.2s;
     }
-    .chip.ack {
-      background: var(--i2c);
-      border-color: var(--i2c);
+    .choices button[aria-pressed="true"] {
+      background: var(--accent);
       color: #080c18;
-      font-weight: 600;
+      border-color: transparent;
     }
-    .chip.win {
-      background: var(--can);
-      border-color: var(--can);
-      color: #fff;
-      font-weight: 600;
-    }
-    .chip.active {
-      background: var(--spi);
-      border-color: var(--spi);
-      color: #080c18;
-      font-weight: 600;
-    }
+    .card.can .choices button[aria-pressed="true"] { color: #fff; }
 
     .pick {
-      margin-top: 2.25rem;
-      padding-top: 1.5rem;
-      border-top: 1px solid var(--line);
-    }
-    .pick h2 { margin: 0 0 0.75rem; font-size: 1.5rem; }
-    .pick-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-      gap: 0.55rem;
-    }
-    .pick-grid button {
-      text-align: left;
-      font: inherit;
+      margin-top: 1.75rem;
+      background: var(--card);
       border: 1px solid var(--line);
-      background: var(--panel);
-      color: var(--ink);
-      padding: 0.75rem 0.85rem;
-      border-radius: 10px;
-      cursor: pointer;
+      border-radius: 12px;
+      padding: 1rem 1.05rem 1.15rem;
     }
-    .pick-grid button strong { display: block; font-family: Newsreader, Georgia, serif; font-size: 1.05rem; margin-bottom: 0.15rem; }
-    .pick-grid button span { color: var(--muted); font-size: 0.85rem; }
-    .pick-grid button[data-need="uart"][aria-pressed="true"] { background: var(--uart); border-color: var(--uart); color: #080c18; }
-    .pick-grid button[data-need="i2c"][aria-pressed="true"] { background: var(--i2c); border-color: var(--i2c); color: #080c18; }
-    .pick-grid button[data-need="spi"][aria-pressed="true"] { background: var(--spi); border-color: var(--spi); color: #080c18; }
-    .pick-grid button[data-need="can"][aria-pressed="true"] { background: var(--can); border-color: var(--can); color: #fff; }
-    .pick-grid button[aria-pressed="true"] span { color: inherit; opacity: 0.85; }
-    .answer {
-      margin-top: 0.85rem;
-      font-family: Newsreader, Georgia, serif;
-      font-size: 1.25rem;
-      min-height: 1.5em;
+    .pick table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.95rem;
     }
+    .pick th, .pick td {
+      text-align: left;
+      padding: 0.55rem 0.35rem;
+      border-top: 1px solid var(--line);
+      vertical-align: top;
+    }
+    .pick th { color: var(--muted); font-weight: 450; width: 58%; }
+    .pick td {
+      font-weight: 650;
+      font-family: "IBM Plex Mono", ui-monospace, monospace;
+    }
+    .pick .u { color: var(--uart); }
+    .pick .i { color: var(--i2c); }
+    .pick .s { color: var(--spi); }
+    .pick .c { color: var(--can); }
 
     footer {
-      margin-top: 2.5rem;
+      margin-top: 1.75rem;
       color: var(--muted);
-      font-size: 0.85rem;
+      font-size: 0.88rem;
     }
     footer a { color: var(--spi); }
-    footer code {
-      background: var(--panel);
-      border: 1px solid var(--line);
-      border-radius: 4px;
-      padding: 0.1rem 0.35rem;
-    }
   </style>
 </head>
 <body>
   <main class="wrap">
-    <h1>embedded-protocols</h1>
-    <p class="tag">Four ways chips talk. Click a protocol, run a transfer, watch the wire idea — matching the Rust teaching models in this repo.</p>
+    <h1>Four ways chips talk</h1>
+    <p class="lede">
+      UART, I2C, SPI, and CAN are just different wiring rules.
+      Read the cheatsheet, then try the tiny demo under each card.
+    </p>
 
-    <img class="hero-img" src="firmware-101-serial-protocols.jpg" alt="FIRMWARE 101 · Serial Protocols: UART vs I2C vs SPI vs CAN" />
+    <img class="hero" src="firmware-101-serial-protocols.jpg" alt="FIRMWARE 101 cheatsheet comparing UART, I2C, SPI, and CAN" />
+    <p class="hero-note">Same four protocols as the graphic above. Scroll for a plain-English version you can poke at.</p>
 
-    <div class="tabs" role="tablist" aria-label="Protocols">
-      <button role="tab" id="tab-uart" data-proto="uart" aria-selected="true" aria-controls="panel-uart">UART</button>
-      <button role="tab" id="tab-i2c" data-proto="i2c" aria-selected="false" aria-controls="panel-i2c">I2C</button>
-      <button role="tab" id="tab-spi" data-proto="spi" aria-selected="false" aria-controls="panel-spi">SPI</button>
-      <button role="tab" id="tab-can" data-proto="can" aria-selected="false" aria-controls="panel-can">CAN</button>
+    <div class="grid">
+      <!-- UART -->
+      <article class="card uart">
+        <h2 class="name">UART</h2>
+        <p class="analogy">Like a phone call — just two devices.</p>
+        <ul class="facts">
+          <li><strong>Wires</strong><span>2: TX and RX (crossed)</span></li>
+          <li><strong>How</strong><span>No clock wire. Both sides agree on baud rate.</span></li>
+          <li><strong>Speed</strong><span>Usually 9600–115200 baud</span></li>
+          <li><strong>Use</strong><span>GPS, radio, debug log</span></li>
+        </ul>
+        <div class="try">
+          <p class="try-label">Try it — send one character</p>
+          <div class="scope" aria-hidden="true"><svg id="uart-wave" viewBox="0 0 400 72" preserveAspectRatio="none"></svg></div>
+          <div class="row">
+            <label>Character <input id="uart-byte" type="text" maxlength="1" value="H" /></label>
+            <button type="button" id="uart-run">Show bits</button>
+          </div>
+          <p class="result" id="uart-result"></p>
+        </div>
+      </article>
+
+      <!-- I2C -->
+      <article class="card i2c">
+        <h2 class="name">I2C</h2>
+        <p class="analogy">Like a roll call — the master calls each chip by name.</p>
+        <ul class="facts">
+          <li><strong>Wires</strong><span>2 shared: SDA (data) + SCL (clock)</span></li>
+          <li><strong>How</strong><span>Master sends an address; that chip answers</span></li>
+          <li><strong>Speed</strong><span>100 kHz · 400 kHz · 1 MHz</span></li>
+          <li><strong>Use</strong><span>Baro, compass, EEPROM, OLED</span></li>
+        </ul>
+        <div class="try">
+          <p class="try-label">Try it — call a chip on the bus</p>
+          <div class="choices" id="i2c-choices">
+            <button type="button" data-addr="0x76" data-name="Baro" aria-pressed="false">Baro 0x76</button>
+            <button type="button" data-addr="0x1E" data-name="Compass" aria-pressed="false">Compass 0x1E</button>
+            <button type="button" data-addr="0x50" data-name="EEPROM" aria-pressed="false">EEPROM 0x50</button>
+          </div>
+          <p class="result" id="i2c-result">Only Baro and Compass are plugged in. EEPROM is missing on purpose.</p>
+        </div>
+      </article>
+
+      <!-- SPI -->
+      <article class="card spi">
+        <h2 class="name">SPI</h2>
+        <p class="analogy">Like a hotline — one chip-select wire per device.</p>
+        <ul class="facts">
+          <li><strong>Wires</strong><span>4 shared + 1 CS per chip</span></li>
+          <li><strong>How</strong><span>Pull CS low to talk to that chip. Both sides send at once.</span></li>
+          <li><strong>Speed</strong><span>Tens of MHz — usually the fastest</span></li>
+          <li><strong>Use</strong><span>IMU, flash, SD card, display</span></li>
+        </ul>
+        <div class="try">
+          <p class="try-label">Try it — pick a chip and swap a byte</p>
+          <div class="choices" id="spi-choices">
+            <button type="button" data-cs="0" data-name="IMU" aria-pressed="false">Talk to IMU</button>
+            <button type="button" data-cs="1" data-name="Flash" aria-pressed="false">Talk to Flash</button>
+          </div>
+          <p class="result" id="spi-result">IMU currently holds <span class="mono">0x11</span>. Flash holds <span class="mono">0x22</span>.</p>
+        </div>
+      </article>
+
+      <!-- CAN -->
+      <article class="card can">
+        <h2 class="name">CAN</h2>
+        <p class="analogy">Like a meeting — whoever has the lowest ID speaks first.</p>
+        <ul class="facts">
+          <li><strong>Wires</strong><span>2: CAN_H + CAN_L (twisted pair)</span></li>
+          <li><strong>How</strong><span>No master. If two talk at once, lowest ID wins.</span></li>
+          <li><strong>Speed</strong><span>~1 Mbps (CAN FD faster)</span></li>
+          <li><strong>Use</strong><span>Cars, drones, factory machines</span></li>
+        </ul>
+        <div class="try">
+          <p class="try-label">Try it — three nodes talk at once</p>
+          <div class="row">
+            <button type="button" id="can-run">Who wins?</button>
+            <span class="mono" style="color:var(--muted)">ESC 0x10 · GPS 0x20 · Battery 0x30</span>
+          </div>
+          <p class="result" id="can-result">Press the button to run arbitration.</p>
+        </div>
+      </article>
     </div>
-
-    <section class="panel" role="tabpanel" id="panel-uart" aria-labelledby="tab-uart">
-      <p class="analogy">Like a phone call · just 2 people</p>
-      <p class="meta">Wires: TX, RX · no clock · both sides agree on baud · 8N1 framing</p>
-      <p class="scope-caption" id="uart-caption">idle high → start low → data → stop high</p>
-      <div class="scope" aria-hidden="true">
-        <svg id="uart-wave" viewBox="0 0 400 100" preserveAspectRatio="none"></svg>
-      </div>
-      <div class="bit-labels" id="uart-labels"></div>
-      <div class="bit-row" id="uart-bits"></div>
-      <div class="row">
-        <label>Byte <input id="uart-byte" type="text" maxlength="1" value="H" style="width:2.5rem;font:inherit;border:1px solid var(--line);padding:0.35rem;text-align:center" /></label>
-        <button class="action" id="uart-run" type="button">Frame it</button>
-      </div>
-      <p class="log" id="uart-log"></p>
-    </section>
-
-    <section class="panel" role="tabpanel" id="panel-i2c" aria-labelledby="tab-i2c" hidden>
-      <p class="analogy">Like a teacher's roll call · by name</p>
-      <p class="meta">Wires: SDA, SCL · master addresses each chip · ACK if present</p>
-      <div class="chips" id="i2c-chips">
-        <div class="chip" data-addr="0x76">BARO 0x76</div>
-        <div class="chip" data-addr="0x1E">COMPASS 0x1E</div>
-        <div class="chip" data-addr="0x50">EEPROM 0x50 <em style="opacity:.7">(not on bus)</em></div>
-      </div>
-      <div class="row">
-        <label>Call
-          <select id="i2c-addr">
-            <option value="0x76">0x76 baro</option>
-            <option value="0x1E">0x1E compass</option>
-            <option value="0x50">0x50 eeprom</option>
-          </select>
-        </label>
-        <select id="i2c-dir">
-          <option value="0">Write</option>
-          <option value="1">Read</option>
-        </select>
-        <button class="action" id="i2c-run" type="button">Roll call</button>
-      </div>
-      <p class="log" id="i2c-log"></p>
-    </section>
-
-    <section class="panel" role="tabpanel" id="panel-spi" aria-labelledby="tab-spi" hidden>
-      <p class="analogy">Like a direct hotline · one CS per desk</p>
-      <p class="meta">Wires: SCLK, MOSI, MISO + CS per chip · full duplex</p>
-      <div class="chips" id="spi-chips">
-        <div class="chip" data-cs="0">CS0 IMU · holds <span id="spi-s0">0x11</span></div>
-        <div class="chip" data-cs="1">CS1 FLASH · holds <span id="spi-s1">0x22</span></div>
-      </div>
-      <div class="row">
-        <label>CS
-          <select id="spi-cs">
-            <option value="0">0 · IMU</option>
-            <option value="1">1 · FLASH</option>
-          </select>
-        </label>
-        <label>MOSI
-          <input id="spi-mosi" value="AA" maxlength="2" style="width:3rem;font:inherit;border:1px solid var(--line);padding:0.35rem;text-align:center" />
-        </label>
-        <button class="action" id="spi-run" type="button">Exchange</button>
-      </div>
-      <p class="log" id="spi-log"></p>
-    </section>
-
-    <section class="panel" role="tabpanel" id="panel-can" aria-labelledby="tab-can" hidden>
-      <p class="analogy">Like a meeting · urgent one first</p>
-      <p class="meta">Wires: CAN_H, CAN_L · no master · lowest ID wins arbitration</p>
-      <div class="chips" id="can-chips">
-        <div class="chip" data-id="0x10">ESC 0x10</div>
-        <div class="chip" data-id="0x20">GPS 0x20</div>
-        <div class="chip" data-id="0x30">BATTERY 0x30</div>
-      </div>
-      <div class="row">
-        <button class="action" id="can-run" type="button">Contend</button>
-      </div>
-      <p class="log" id="can-log"></p>
-    </section>
 
     <section class="pick">
       <h2>Pick in 5 seconds</h2>
-      <div class="pick-grid" id="pick-grid">
-        <button type="button" data-need="spi"><strong>Need max speed</strong><span>tens of MHz, full duplex</span></button>
-        <button type="button" data-need="i2c"><strong>Many sensors, few pins</strong><span>shared bus, address each</span></button>
-        <button type="button" data-need="uart"><strong>Simple 1-to-1 link</strong><span>TX/RX, agree on baud</span></button>
-        <button type="button" data-need="can"><strong>Long, noisy cables</strong><span>differential, priority IDs</span></button>
-      </div>
-      <p class="answer" id="pick-answer"></p>
+      <table>
+        <tbody>
+          <tr><th>Need max speed</th><td class="s">→ SPI</td></tr>
+          <tr><th>Many sensors, few pins</th><td class="i">→ I2C</td></tr>
+          <tr><th>Simple one-to-one link</th><td class="u">→ UART</td></tr>
+          <tr><th>Long, noisy cables</th><td class="c">→ CAN</td></tr>
+        </tbody>
+      </table>
     </section>
 
     <footer>
-      Rust models live in the repo ·
+      Matching Rust models:
       <a href="https://github.com/benracine/embedded-protocols">github.com/benracine/embedded-protocols</a>
-      · run locally with <code>cargo run</code>
+      · <span class="mono">cargo run</span>
     </footer>
   </main>
 
   <script>
-    const tabs = [...document.querySelectorAll('[role="tab"]')];
-    const panels = {
-      uart: document.getElementById("panel-uart"),
-      i2c: document.getElementById("panel-i2c"),
-      spi: document.getElementById("panel-spi"),
-      can: document.getElementById("panel-can"),
-    };
-
-    function showProto(name) {
-      tabs.forEach((t) => {
-        const on = t.dataset.proto === name;
-        t.setAttribute("aria-selected", on ? "true" : "false");
-      });
-      Object.entries(panels).forEach(([k, el]) => {
-        el.hidden = k !== name;
-      });
-    }
-
-    tabs.forEach((t) => t.addEventListener("click", () => showProto(t.dataset.proto)));
-
-    // --- UART 8N1 (matches src/uart.rs) ---
     function encodeUart(byte) {
       let bits = 0;
       for (let i = 0; i < 8; i++) if (byte & (1 << i)) bits |= 1 << (i + 1);
@@ -419,113 +366,64 @@
     }
 
     function drawUart(bits) {
-      const labels = ["start", "d0", "d1", "d2", "d3", "d4", "d5", "d6", "d7", "stop"];
-      const row = document.getElementById("uart-bits");
-      const labelRow = document.getElementById("uart-labels");
-      row.innerHTML = "";
-      labelRow.innerHTML = "";
       const values = [];
       for (let i = 0; i < 10; i++) values.push((bits >> i) & 1);
-
+      const w = 400, pad = 6, step = (w - pad * 2) / 10;
+      let d = "", yPrev = null;
       values.forEach((v, i) => {
-        const b = document.createElement("div");
-        b.className = "bit" + (v ? " on" : "");
-        b.textContent = v;
-        b.title = labels[i];
-        row.appendChild(b);
-
-        const lab = document.createElement("span");
-        lab.textContent = labels[i];
-        labelRow.appendChild(lab);
-      });
-
-      // Path-only SVG so preserveAspectRatio=none does not stretch fonts.
-      const svg = document.getElementById("uart-wave");
-      const w = 400, pad = 8;
-      const step = (w - pad * 2) / 10;
-      let d = "";
-      let yPrev = null;
-      values.forEach((v, i) => {
-        const x0 = pad + i * step;
-        const x1 = x0 + step;
-        const y = v ? 22 : 78;
+        const x0 = pad + i * step, x1 = x0 + step, y = v ? 16 : 56;
         if (yPrev === null) d += `M ${x0} ${y}`;
         else if (y !== yPrev) d += ` H ${x0} V ${y}`;
         d += ` H ${x1}`;
         yPrev = y;
       });
-      svg.innerHTML = `<path d="${d}" fill="none" stroke="#d8a848" stroke-width="3" vector-effect="non-scaling-stroke" />`;
+      document.getElementById("uart-wave").innerHTML =
+        `<path d="${d}" fill="none" stroke="#d8a848" stroke-width="3" vector-effect="non-scaling-stroke" />`;
     }
 
-    document.getElementById("uart-run").addEventListener("click", () => {
-      const raw = document.getElementById("uart-byte").value || "H";
-      const byte = raw.charCodeAt(0) & 0xff;
+    function runUart() {
+      const ch = (document.getElementById("uart-byte").value || "H")[0];
+      const byte = ch.charCodeAt(0) & 0xff;
       const bits = encodeUart(byte);
       drawUart(bits);
-      document.getElementById("uart-log").textContent =
-        `encode '${raw[0]}' (0x${byte.toString(16)}) → 8N1 bits 0b${bits.toString(2).padStart(10, "0")}`;
-    });
-    document.getElementById("uart-run").click();
-
-    // --- I2C ---
-    const i2cPresent = new Set([0x76, 0x1e]);
-    document.getElementById("i2c-run").addEventListener("click", () => {
-      const addr = parseInt(document.getElementById("i2c-addr").value, 16);
-      const dir = +document.getElementById("i2c-dir").value;
-      const addrByte = ((addr & 0x7f) << 1) | dir;
-      const ack = i2cPresent.has(addr);
-      document.querySelectorAll("#i2c-chips .chip").forEach((c) => {
-        c.classList.toggle("ack", parseInt(c.dataset.addr, 16) === addr && ack);
-      });
-      document.getElementById("i2c-log").textContent =
-        `address byte 0x${addrByte.toString(16).toUpperCase().padStart(2, "0")} → ACK=${ack}`;
-    });
-
-    // --- SPI ---
-    const spiSlaves = [0x11, 0x22];
-    function hexByte(el) {
-      const n = parseInt(el.value, 16);
-      return Number.isFinite(n) ? (n & 0xff) : 0;
+      document.getElementById("uart-result").innerHTML =
+        `Sending <em>${ch}</em>: line drops for a <em>start</em> bit, then 8 data bits (<span class="mono">0b${(byte).toString(2).padStart(8, "0")}</span>), then a <em>stop</em> bit high.`;
     }
-    document.getElementById("spi-run").addEventListener("click", () => {
-      const cs = +document.getElementById("spi-cs").value;
-      const mosi = hexByte(document.getElementById("spi-mosi"));
-      const miso = spiSlaves[cs];
-      spiSlaves[cs] = mosi;
-      document.getElementById("spi-s0").textContent = "0x" + spiSlaves[0].toString(16).padStart(2, "0").toUpperCase();
-      document.getElementById("spi-s1").textContent = "0x" + spiSlaves[1].toString(16).padStart(2, "0").toUpperCase();
-      document.querySelectorAll("#spi-chips .chip").forEach((c) => {
-        c.classList.toggle("active", +c.dataset.cs === cs);
-      });
-      document.getElementById("spi-log").textContent =
-        `CS${cs} exchange MOSI 0x${mosi.toString(16).padStart(2, "0").toUpperCase()} → MISO 0x${miso.toString(16).padStart(2, "0").toUpperCase()}`;
-    });
+    document.getElementById("uart-run").addEventListener("click", runUart);
+    runUart();
 
-    // --- CAN ---
-    document.getElementById("can-run").addEventListener("click", () => {
-      const ids = [0x10, 0x20, 0x30];
-      const win = Math.min(...ids);
-      document.querySelectorAll("#can-chips .chip").forEach((c) => {
-        c.classList.toggle("win", parseInt(c.dataset.id, 16) === win);
-      });
-      document.getElementById("can-log").textContent =
-        `pending 0x10, 0x20, 0x30 → winner 0x${win.toString(16).padStart(2, "0")} (lowest ID)`;
-    });
-
-    // --- Pick ---
-    const pickAnswers = {
-      spi: "SPI — dedicated CS, tens of MHz, full duplex",
-      i2c: "I2C — shared SDA/SCL, address each chip",
-      uart: "UART — TX/RX crossed, agree on baud",
-      can: "CAN — differential pair, lowest ID wins",
-    };
-    document.querySelectorAll("#pick-grid button").forEach((btn) => {
+    const present = new Set([0x76, 0x1e]);
+    document.querySelectorAll("#i2c-choices button").forEach((btn) => {
       btn.addEventListener("click", () => {
-        document.querySelectorAll("#pick-grid button").forEach((b) => b.setAttribute("aria-pressed", "false"));
+        document.querySelectorAll("#i2c-choices button").forEach((b) => b.setAttribute("aria-pressed", "false"));
         btn.setAttribute("aria-pressed", "true");
-        document.getElementById("pick-answer").textContent = pickAnswers[btn.dataset.need];
-        showProto(btn.dataset.need);
+        const addr = parseInt(btn.dataset.addr, 16);
+        const name = btn.dataset.name;
+        const ack = present.has(addr);
+        document.getElementById("i2c-result").innerHTML = ack
+          ? `Master called <em>${name}</em> at <span class="mono">${btn.dataset.addr}</span>. Chip answered (<em>ACK</em>).`
+          : `Master called <em>${name}</em> at <span class="mono">${btn.dataset.addr}</span>. Nobody answered — that chip is not on the bus.`;
       });
+    });
+
+    const slaves = [0x11, 0x22];
+    document.querySelectorAll("#spi-choices button").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#spi-choices button").forEach((b) => b.setAttribute("aria-pressed", "false"));
+        btn.setAttribute("aria-pressed", "true");
+        const cs = +btn.dataset.cs;
+        const name = btn.dataset.name;
+        const masterOut = 0xaa;
+        const got = slaves[cs];
+        slaves[cs] = masterOut;
+        document.getElementById("spi-result").innerHTML =
+          `CS selected <em>${name}</em>. Master sent <span class="mono">0xAA</span>, received <span class="mono">0x${got.toString(16).toUpperCase().padStart(2, "0")}</span> at the same time. ${name} now holds <span class="mono">0xAA</span>.`;
+      });
+    });
+
+    document.getElementById("can-run").addEventListener("click", () => {
+      document.getElementById("can-result").innerHTML =
+        `ESC, GPS, and Battery all start talking. <em>ESC (ID 0x10)</em> wins because the lowest ID has priority.`;
     });
   </script>
 </body>
